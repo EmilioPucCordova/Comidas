@@ -110,11 +110,12 @@ textarea.in{height:140px;padding:10px;font:12px ui-monospace,monospace}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 .rk{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center;margin:8px 4px;font-size:14px}.rk span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rkb{height:8px;border-radius:9px;background:var(--ln);overflow:hidden}.rkb i{display:block;height:100%;background:var(--ac);border-radius:9px}.hdb{display:flex;gap:8px}
 .o.soon::before{background:#f59e0b}.o.late::before{background:var(--rd)}.pill.late{background:rgba(225,29,72,.15);color:var(--rd)}.o.late .tm{color:var(--rd)}
+.ib.ins{background:var(--ac);color:var(--ai)}
 </style>
 </head>
 <body>
 <div id="app">
-<header class="hd"><div><h1 id="ttl">Pedidos</h1><p id="sb"></p></div><div class="hdb"><button class="ib" id="rs" aria-label="Resumen">📊</button><button class="ib" id="bk" aria-label="Respaldo">💾</button></div></header>
+<header class="hd"><div><h1 id="ttl">Pedidos</h1><p id="sb"></p></div><div class="hdb"><button class="ib ins" id="ins" aria-label="Instalar app" title="Instalar app" hidden>📲</button><button class="ib" id="rs" aria-label="Resumen">📊</button><button class="ib" id="bk" aria-label="Respaldo">💾</button></div></header>
 <section class="hero" id="hero" hidden>
 <div class="hr1"><div><div class="hl">Por entregar</div><div class="big" id="pn">0</div></div><div style="text-align:right"><div class="hl" id="pt"></div><div class="hl" id="pa"></div></div></div>
 <div class="bar"><i id="bar"></i></div>
@@ -254,7 +255,23 @@ $("#rs").onclick=()=>openSummary();$("#add").onclick=()=>openSheet(null);$("#bk"
 document.onkeydown=e=>{if(e.key==="Escape")closeSheet()};
 $("#n1").onclick=()=>{view="act";day="";fx=true;render()};$("#n2").onclick=()=>{view="arc";day="";fx=true;render()};
 $("#q").oninput=e=>{q=e.target.value;render()};
-load();render();setInterval(()=>{if(!cur&&view==="act")render()},60000);if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+let dip=null;const insB=$("#ins"),stand=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true,showIns=()=>{insB.hidden=stand()};
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();dip=e;showIns()});
+window.addEventListener("appinstalled",()=>{dip=null;insB.hidden=true;closeSheet();toast("App instalada ✓")});
+function openInstallHelp(){isNew=false;cur=null;const s=$("#sh");s.textContent="";s.append(h("div","grab"));const hd=h("div","sh1");hd.append(h("h2",null,"Instalar app"));s.append(hd);
+const ua=navigator.userAgent,ios=/iphone|ipad|ipod/i.test(ua)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1),an=/android/i.test(ua),ok=location.protocol.startsWith("http");
+const st=!ok?["Abre esta página desde su enlace https (no desde un archivo guardado en el teléfono) para poder instalarla."]:ios?["Abre esta página en Safari.","Toca el botón Compartir (⬆️) de la barra.","Elige «Añadir a pantalla de inicio» y toca Añadir."]:an?["Toca el menú ⋮ del navegador.","Elige «Instalar app» o «Añadir a pantalla de inicio».","Confirma con Instalar."]:["Busca el ícono de instalar en la barra de direcciones (a la derecha).","O abre el menú del navegador y elige «Instalar Pedidos»."];
+const p=h("p",null,"Queda en tu pantalla de inicio, abre a pantalla completa y funciona sin internet.");p.style.cssText="color:var(--mu);font-size:14px;margin:0 0 12px";s.append(p);
+st.forEach((t,i)=>{const d=h("div","stp");d.style.cssText="margin-bottom:6px;gap:10px;justify-content:flex-start;padding:12px 14px";d.append(h("b",null,(i+1)+"."),h("span",null,t));s.append(d)});
+const x=h("button","btn p","Cerrar");x.style.marginTop="14px";x.onclick=closeSheet;s.append(x);$("#sc").classList.add("on");s.classList.add("on")}
+insB.onclick=async()=>{if(!dip){openInstallHelp();return}const d=dip;dip=null;try{d.prompt();await d.userChoice}catch(e){}};
+showIns();
+const SEED=(()=>{const C="Pasta con camarones",Z="Pasta con pollo",D="2026-12-10",m=(id,n,k,p,t,o)=>Object.assign({id:"s-"+id,n,k,it:[{p,c:1}],t,f:D},o);
+return[m("roberto","Roberto Reyes","",C,""),m("t2133595","998 213 3595","+52 1 998 213 3595",Z,""),m("t5611255964","56 1125 5964","+52 1 56 1125 5964",Z,"13:00"),m("stefano","Stefano","+52 1 998 135 4896",C,""),m("gabriela","Gabriela Márquez","+52 1 998 212 8056",Z,"14:30"),m("yenni","Yenni","+52 1 961 202 5268",C,"13:00",{a:1,x:"Pagará en efectivo"}),m("leslie","Leslie","+52 1 999 445 9992",Z,"12:30"),m("jhonny","Jhonny","+52 1 998 167 8995",Z,"13:00"),m("max","Max","+52 1 998 155 8194",C,"13:00"),m("fernando","Fernando Nieto","+52 1 998 155 8194",C,"13:00"),m("david","David Alcocer","+52 1 998 155 8194",C,"13:00")]})();
+function seed(){let ap=[];try{ap=JSON.parse(localStorage.getItem("pedidos-seed-v1"))||[]}catch(e){}let ch=false;
+SEED.forEach(x=>{if(ap.includes(x.id))return;ap.push(x.id);ch=true;if(data.some(o=>o.id===x.id||(o.f===x.f&&nz(o.n)===nz(x.n))))return;data.push(fix(JSON.parse(JSON.stringify(x))))});
+if(ch){save();try{localStorage.setItem("pedidos-seed-v1",JSON.stringify(ap))}catch(e){}}}
+load();seed();render();setInterval(()=>{if(!cur&&view==="act")render()},60000);if("serviceWorker"in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
 </script>
 </body>
 </html>
